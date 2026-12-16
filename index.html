@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kas Karang Taruna</title>
+<style>
+:root{--ink:#14213d;--mut:#6b7280;--acc:#1f3a68;--acc2:#e8eef9;--line:#e5e7eb;--bg:#f4f6fb}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--acc);color:#fff;padding:22px 16px}
+.wrap{max-width:920px;margin:0 auto}
+header h1{margin:0;font-size:22px}
+header p{margin:4px 0 0;font-size:13px;opacity:.8}
+main{padding:16px;display:grid;gap:16px}
+.card{background:#fff;border-radius:12px;padding:16px;box-shadow:0 1px 3px rgba(20,33,61,.08)}
+.card h2{margin:0 0 12px;font-size:15px;color:var(--acc)}
+.big{font-size:34px;font-weight:700}
+.sub{color:var(--mut);font-size:13px;margin-top:4px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:110px 1fr 100px;gap:8px;align-items:center;font-size:13px}
+.track{background:var(--acc2);border-radius:6px;height:14px;overflow:hidden}
+.fill{background:var(--acc);height:100%}
+.bar b{text-align:right}
+input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;margin-bottom:10px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mut);font-weight:600;font-size:12px}
+td.n,th.n{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+.msg{color:var(--mut);text-align:center;padding:24px}
+button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:13px;cursor:pointer}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Kas Karang Taruna</h1><p id="upd">Memuat data...</p></div></header>
+<main class="wrap">
+<section class="card"><div class="top"><div><div class="sub">Total kas</div><div class="big" id="total">-</div><div class="sub" id="count"></div></div><button id="rf">Muat ulang</button></div></section>
+<section class="card"><h2>Kas masuk per bulan (menurut tanggal bayar)</h2><div class="bars" id="bars"></div></section>
+<section class="card"><h2>Rekap per anggota</h2><input id="q" type="search" placeholder="Cari nama..."><div class="scroll"><table><thead><tr><th>Nama</th><th class="n">Bayar</th><th class="n">Total</th></tr></thead><tbody id="mem"></tbody></table></div></section>
+<section class="card"><h2>Pembayaran terbaru</h2><div class="scroll"><table><thead><tr><th>Tanggal</th><th>Nama</th><th class="n">Nominal</th></tr></thead><tbody id="rec"></tbody></table></div></section>
+</main>
+<script>
+var API='https://script.google.com/macros/s/AKfycbxfAMgPhgpKPB0pmVH9t4rZGzELPekFuE7FfeMVRdNosY5iRbBgODNtLHmtrr5EWABjug/exec';
+var BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+var data=[];
+function $(id){return document.getElementById(id)}
+function rp(n){return 'Rp'+Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function tgl(w){var p=String(w).slice(0,10).split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:w}
+function bln(k){var p=k.split('-');return BLN[+p[1]-1]+' '+p[0]}
+function render(){
+var total=0,byM={},byN={};
+data.forEach(function(d){var n=+d.nominal||0;total+=n;var k=String(d.waktu).slice(0,7);byM[k]=(byM[k]||0)+n;var o=byN[d.nama]||(byN[d.nama]={c:0,t:0});o.c++;o.t+=n;});
+$('total').textContent=rp(total);
+$('count').textContent=data.length+' pembayaran dari '+Object.keys(byN).length+' anggota';
+var ks=Object.keys(byM).sort(),max=Math.max.apply(null,ks.map(function(k){return byM[k]}).concat([1]));
+$('bars').innerHTML=ks.length?ks.map(function(k){return '<div class="bar"><span>'+esc(bln(k))+'</span><div class="track"><div class="fill" style="width:'+(byM[k]/max*100)+'%"></div></div><b>'+rp(byM[k])+'</b></div>'}).join(''):'<div class="msg">Belum ada data</div>';
+var q=$('q').value.trim().toLowerCase();
+var names=Object.keys(byN).sort(function(a,b){return byN[b].t-byN[a].t||a.localeCompare(b)}).filter(function(n){return n.toLowerCase().indexOf(q)>-1});
+$('mem').innerHTML=names.length?names.map(function(n){return '<tr><td>'+esc(n)+'</td><td class="n">'+byN[n].c+'x</td><td class="n">'+rp(byN[n].t)+'</td></tr>'}).join(''):'<tr><td colspan="3" class="msg">Tidak ada data</td></tr>';
+$('rec').innerHTML=data.slice(0,15).map(function(d){return '<tr><td>'+esc(tgl(d.waktu))+'</td><td>'+esc(d.nama)+'</td><td class="n">'+rp(d.nominal)+'</td></tr>'}).join('')||'<tr><td colspan="3" class="msg">Belum ada data</td></tr>';
+}
+function load(){
+$('upd').textContent='Memuat data...';
+fetch(API).then(function(r){return r.json()}).then(function(j){data=j;render();$('upd').textContent='Diperbarui '+new Date().toLocaleString('id-ID')}).catch(function(){$('upd').textContent='Gagal memuat data. Coba muat ulang.'});
+}
+$('rf').onclick=load;$('q').oninput=render;load();
+</script>
+</body>
+</html>
