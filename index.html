@@ -44,7 +44,7 @@ tr.tot td{background:var(--navy);color:#fff;font-weight:700}
 .stk{position:sticky;background:#fff;z-index:2}
 thead .stk{background:var(--blue);z-index:3}
 tbody tr:nth-child(even) .stk{background:#f7f9fc}
-.scroll td.c1{white-space:normal}
+.scroll td.c1{white-space:nowrap;overflow:hidden}
 .stk{box-shadow:inset -1px 0 0 #c3cbd9}
 .c1{left:0;min-width:170px;max-width:170px;text-align:left}
 .c2{left:170px;min-width:105px;box-shadow:inset -1px 0 0 #c3cbd9,3px 0 3px -1px rgba(0,0,0,.2)}
@@ -141,6 +141,30 @@ fetch(API).then(function(r){return r.json()}).then(function(j){data=j;render();$
 }
 (function(){var el=null,sx=0,sl=0;document.addEventListener('mousedown',function(e){var s=e.target.closest&&e.target.closest('.scroll');if(!s||e.button!==0||e.target.closest('input,select,button,a'))return;el=s;sx=e.pageX;sl=s.scrollLeft;s.classList.add('drag');e.preventDefault()});document.addEventListener('mousemove',function(e){if(el)el.scrollLeft=sl-(e.pageX-sx)});document.addEventListener('mouseup',function(){if(el)el.classList.remove('drag');el=null})})();
 window.onhashchange=show;$('q1').oninput=render;$('q2').oninput=render;$('fp').onchange=render;show();load();
+
+/* auto-fit nama anggota: kecilkan font agar tidak membungkus */
+(function(){
+  const mem=document.getElementById('mem');
+  if(!mem)return;
+  const fit=()=>{
+    obs.disconnect();
+    mem.querySelectorAll('td.c1').forEach(td=>{
+      let sp=td.firstElementChild;
+      if(!sp||sp.tagName!=='SPAN'){
+        sp=document.createElement('span');
+        sp.style.cssText='display:inline-block;white-space:nowrap';
+        sp.textContent=td.textContent;
+        td.textContent='';
+        td.appendChild(sp);
+      }
+      let fs=13; td.style.fontSize='';
+      while(sp.offsetWidth>td.clientWidth-16&&fs>8){fs-=.5;td.style.fontSize=fs+'px';}
+    });
+    obs.observe(mem,{childList:true});
+  };
+  const obs=new MutationObserver(fit);
+  fit();
+})();
 </script>
 </body>
 </html>
