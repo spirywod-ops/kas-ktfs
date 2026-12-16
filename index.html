@@ -157,12 +157,14 @@ window.onhashchange=show;$('q1').oninput=render;$('q2').oninput=render;$('fp').o
         td.textContent='';
         td.appendChild(sp);
       }
+      if(!td.clientWidth)return; /* tab tersembunyi: ukur nanti */
       let fs=13; td.style.fontSize='';
       while(sp.offsetWidth>td.clientWidth-16&&fs>8){fs-=.5;td.style.fontSize=fs+'px';}
     });
     obs.observe(mem,{childList:true});
   };
   const obs=new MutationObserver(fit);
+  new ResizeObserver(fit).observe(mem); /* jalan lagi saat tab Anggota dibuka */
   fit();
 })();
 </script>
