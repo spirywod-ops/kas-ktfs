@@ -39,6 +39,14 @@ td.n,th.n{text-align:right;white-space:nowrap}
 tbody tr:nth-child(even){background:#f7f9fc}
 tr.tot td{background:var(--navy);color:#fff;font-weight:700}
 .scroll{overflow-x:auto}
+.scroll table{width:auto;min-width:100%}
+.scroll th,.scroll td{white-space:nowrap}
+.stk{position:sticky;background:#fff;z-index:2}
+thead .stk{background:var(--blue);z-index:3}
+tbody tr:nth-child(even) .stk{background:#f7f9fc}
+.scroll td.c1{white-space:normal}
+.c1{left:0;min-width:170px;max-width:170px;text-align:left}
+.c2{left:170px;min-width:105px;box-shadow:2px 0 3px rgba(0,0,0,.15)}
 .chart{display:flex;align-items:flex-end;gap:5px;height:210px;padding:24px 8px 0;border-bottom:1px solid #999;margin:8px 8px 0}
 .col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0}
 .bar{width:62%;background:var(--ok);border-radius:3px 3px 0 0}
@@ -114,10 +122,11 @@ fp.innerHTML='<option value="">Semua periode</option>'+pk.map(function(k){return
 var q1=$('q1').value.trim().toLowerCase(),f=fp.value;
 var lst=data.filter(function(d){return (!f||per(d)===f)&&d.nama.toLowerCase().indexOf(q1)>-1});
 $('rec').innerHTML=lst.length?lst.map(function(d){return '<tr><td>'+esc(tgl(d.waktu))+'</td><td>'+esc(perLabel(per(d)))+'</td><td>'+esc(d.nama)+'</td><td class="n">'+rp(d.nominal)+'</td></tr>'}).join('')+'<tr class="tot"><td colspan="3">TOTAL ('+lst.length+' pembayaran)</td><td class="n">'+rp(lst.reduce(function(s,d){return s+(+d.nominal||0)},0))+'</td></tr>':'<tr><td colspan="4" class="msg">Tidak ada data</td></tr>';
-var mk=[];byM.forEach(function(n,i){if(n)mk.push(year+'-'+('0'+(i+1)).slice(-2))});
-$('mh').innerHTML='<tr><th>No</th><th>Nama Anggota</th>'+mk.map(function(k){return '<th class="n">'+BLN[+k.slice(5,7)-1]+'</th>'}).join('')+'<th class="n">Total Kas</th></tr>';
+var ks=Object.keys(byN).reduce(function(a,n){return a.concat(Object.keys(byN[n].m))},[]).sort();
+var mk=[];if(ks.length){var y0=+ks[0].slice(0,4),m0=+ks[0].slice(5,7)-1,last=ks[ks.length-1];for(var z=0;z<60;z++){var yy=y0+Math.floor((m0+z)/12),mm=(m0+z)%12,kk=yy+'-'+('0'+(mm+1)).slice(-2);mk.push(kk);if(z>=11&&kk>=last)break}}
+$('mh').innerHTML='<tr><th class="stk c1">Nama Anggota</th><th class="stk c2 n">Total Kas</th>'+mk.map(function(k){return '<th class="n">'+perLabel(k)+'</th>'}).join('')+'</tr>';
 var q2=$('q2').value.trim().toLowerCase(),i2=0;
-$('mem').innerHTML=names.filter(function(n){return n.toLowerCase().indexOf(q2)>-1}).map(function(n){i2++;var o=byN[n]||{t:0,m:{}};return '<tr><td>'+i2+'</td><td>'+esc(n)+'</td>'+mk.map(function(k){return '<td class="n">'+rpd(o.m[k]||0)+'</td>'}).join('')+'<td class="n"><b>'+rpd(o.t)+'</b></td></tr>'}).join('')||'<tr><td colspan="9" class="msg">Tidak ada data</td></tr>';
+$('mem').innerHTML=names.filter(function(n){return n.toLowerCase().indexOf(q2)>-1}).map(function(n){i2++;var o=byN[n]||{t:0,m:{}};return '<tr><td class="stk c1">'+esc(n)+'</td><td class="stk c2 n"><b>'+rpd(o.t)+'</b></td>'+mk.map(function(k){return '<td class="n">'+rpd(o.m[k]||0)+'</td>'}).join('')+'</tr>'}).join('')||'<tr><td colspan="9" class="msg">Tidak ada data</td></tr>';
 }
 function load(){
 $('upd').textContent='Memuat data...';
