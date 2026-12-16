@@ -145,7 +145,7 @@ $('mem').innerHTML=names.filter(function(n){return n.toLowerCase().indexOf(q2)>-
 }
 function load(){
 $('upd').textContent='Memuat data...';
-fetch(API).then(function(r){return r.json()}).then(function(j){data=j.filter(function(d){return d.jenis!=='Keluar'});kel=j.filter(function(d){return d.jenis==='Keluar'});render();$('upd').textContent='Diperbarui '+new Date().toLocaleString('id-ID')+'  |  Karang Taruna Kemiri 1, Salatiga'}).catch(function(){$('upd').textContent='Gagal memuat data. Muat ulang halaman.'});
+Promise.all([fetch(API).then(function(r){return r.json()}),fetch(API+'?anggota=1').then(function(r){return r.json()}).catch(function(){return null})]).then(function(a){var j=a[0];if(a[1]&&a[1].length)MEMBERS=a[1];data=j.filter(function(d){return d.jenis!=='Keluar'});kel=j.filter(function(d){return d.jenis==='Keluar'});render();$('upd').textContent='Diperbarui '+new Date().toLocaleString('id-ID')+'  |  Karang Taruna Kemiri 1, Salatiga'}).catch(function(){$('upd').textContent='Gagal memuat data. Muat ulang halaman.'});
 }
 (function(){var el=null,sx=0,sl=0;document.addEventListener('mousedown',function(e){var s=e.target.closest&&e.target.closest('.scroll');if(!s||e.button!==0||e.target.closest('input,select,button,a'))return;el=s;sx=e.pageX;sl=s.scrollLeft;s.classList.add('drag');e.preventDefault()});document.addEventListener('mousemove',function(e){if(el)el.scrollLeft=sl-(e.pageX-sx)});document.addEventListener('mouseup',function(){if(el)el.classList.remove('drag');el=null})})();
 window.onhashchange=show;$('q1').oninput=render;$('q2').oninput=render;$('fp').onchange=render;show();load();
