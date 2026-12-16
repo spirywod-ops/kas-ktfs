@@ -139,7 +139,9 @@ var lst=data.filter(function(d){return (!f||per(d)===f)&&d.nama.toLowerCase().in
 $('rec').innerHTML=lst.length?lst.map(function(d){return '<tr><td>'+esc(tgl(d.waktu))+'</td><td>'+esc(perLabel(per(d)))+'</td><td>'+esc(d.nama)+'</td><td class="n">'+rp(d.nominal)+'</td></tr>'}).join('')+'<tr class="tot"><td colspan="3">TOTAL ('+lst.length+' pembayaran)</td><td class="n">'+rp(lst.reduce(function(s,d){return s+(+d.nominal||0)},0))+'</td></tr>':'<tr><td colspan="4" class="msg">Tidak ada data</td></tr>';
 var ks=Object.keys(byN).reduce(function(a,n){return a.concat(Object.keys(byN[n].m))},[]).sort();
 var mk=[];if(ks.length){var y0=+ks[0].slice(0,4),m0=+ks[0].slice(5,7)-1,last=ks[ks.length-1];for(var z=0;z<60;z++){var yy=y0+Math.floor((m0+z)/12),mm=(m0+z)%12,kk=yy+'-'+('0'+(mm+1)).slice(-2);mk.push(kk);if(z>=11&&kk>=last)break}}
-$('mh').innerHTML='<tr><th class="stk c1">Nama Anggota</th><th class="stk c2 n">Total Kas</th>'+mk.map(function(k){return '<th class="n">'+perLabel(k)+'</th>'}).join('')+'</tr>';
+var tm={},tt=0;names.forEach(function(n){var o=byN[n]||{t:0,m:{}};tt+=o.t||0;mk.forEach(function(k){tm[k]=(tm[k]||0)+(o.m[k]||0)})});
+var ts='background:#e8eef9;color:#1f3864;font-weight:700';
+$('mh').innerHTML='<tr><th class="stk c1" style="'+ts+'">TOTAL</th><th class="stk c2 n" style="'+ts+'">'+rpd(tt)+'</th>'+mk.map(function(k){return '<th class="n" style="'+ts+'">'+rpd(tm[k]||0)+'</th>'}).join('')+'</tr><tr><th class="stk c1">Nama Anggota</th><th class="stk c2 n">Total Kas</th>'+mk.map(function(k){return '<th class="n">'+perLabel(k)+'</th>'}).join('')+'</tr>';
 var q2=$('q2').value.trim().toLowerCase(),i2=0;
 $('mem').innerHTML=names.filter(function(n){return n.toLowerCase().indexOf(q2)>-1}).map(function(n){i2++;var o=byN[n]||{t:0,m:{}};return '<tr><td class="stk c1">'+esc(n)+'</td><td class="stk c2 n"><b>'+rpd(o.t)+'</b></td>'+mk.map(function(k){return '<td class="n">'+rpd(o.m[k]||0)+'</td>'}).join('')+'</tr>'}).join('')||'<tr><td colspan="9" class="msg">Tidak ada data</td></tr>';
 }
