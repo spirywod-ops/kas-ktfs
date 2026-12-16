@@ -88,7 +88,7 @@ button{background:var(--blue);color:#fff;border:0;border-radius:6px;padding:8px 
 <div class="card"><h2>REKAP KAS PER ANGGOTA</h2><div class="pad"><div class="tools"><input id="q2" type="search" placeholder="Cari nama..."></div><div class="scroll"><table><thead id="mh"></thead><tbody id="mem"></tbody></table></div></div></div>
 </section>
 <section class="view" id="v-keluar">
-<div class="card"><h2>KAS KELUAR</h2><div class="pad"><div class="scroll"><table><thead><tr><th>Tanggal</th><th>Keterangan</th><th class="n">Nominal</th></tr></thead><tbody id="kel"></tbody></table></div></div></div>
+<div class="card"><h2>KAS KELUAR</h2><div class="pad"><div class="scroll"><table><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Kategori</th><th class="n">Nominal</th></tr></thead><tbody id="kel"></tbody></table></div></div></div>
 </section>
 <div class="foot" id="upd">Memuat data...</div>
 </main>
@@ -119,7 +119,7 @@ var year=selYear||(keys.length?Math.max.apply(null,keys.map(function(k){return +
 var total=0,byM=[0,0,0,0,0,0,0,0,0,0,0,0],byN={},paidNow={},nk=nowKey();
 data.forEach(function(d){var n=+d.nominal||0,k=per(d);total+=n;if(+k.slice(0,4)===year)byM[+k.slice(5,7)-1]+=n;var o=byN[d.nama]||(byN[d.nama]={t:0,m:{}});o.t+=n;o.m[k]=(o.m[k]||0)+n;if(k===nk)paidNow[d.nama]=1;});
 var totK=0,byK=[0,0,0,0,0,0,0,0,0,0,0,0],open=0;kel.forEach(function(d){var n=+d.nominal||0,k=per(d);totK+=n;if(+k.slice(0,4)===year)byK[+k.slice(5,7)-1]+=n;else if(+k.slice(0,4)<year)open-=n});data.forEach(function(d){var k=per(d);if(+k.slice(0,4)<year)open+=(+d.nominal||0)});
-$('kel').innerHTML=kel.length?kel.map(function(d){return '<tr><td>'+tgl(d.waktu)+'</td><td>'+esc(d.nama)+'</td><td class="n">'+rp(d.nominal)+'</td></tr>'}).join('')+'<tr class="tot"><td colspan="2">TOTAL ('+kel.length+' pengeluaran)</td><td class="n">'+rp(totK)+'</td></tr>':'<tr><td colspan="3" class="msg">Belum ada pengeluaran</td></tr>';
+$('kel').innerHTML=kel.length?kel.map(function(d){return '<tr><td>'+tgl(d.waktu)+'</td><td>'+esc(d.nama)+'</td><td>'+esc(d.kategori||'Lainnya')+'</td><td class="n">'+rp(d.nominal)+'</td></tr>'}).join('')+'<tr class="tot"><td colspan="3">TOTAL ('+kel.length+' pengeluaran)</td><td class="n">'+rp(totK)+'</td></tr>'+(function(){var t={};kel.forEach(function(d){var k=d.kategori||'Lainnya';t[k]=(t[k]||0)+(+d.nominal||0)});return Object.keys(t).sort().map(function(k){return '<tr><td colspan="3" style="color:#6b7280">Kategori: '+esc(k)+'</td><td class="n">'+rp(t[k])+'</td></tr>'}).join('')})():'<tr><td colspan="4" class="msg">Belum ada pengeluaran</td></tr>';
 var names=MEMBERS.slice();Object.keys(byN).forEach(function(n){if(names.indexOf(n)<0)names.push(n)});names.sort(function(a,b){return a.localeCompare(b)});
 $('sub').innerHTML='RT 06 / RW 11, Kemiri 1, Salatiga &nbsp;|&nbsp; Tahun laporan: <select class="ysel" onchange="selYear=+this.value;render()">'+Object.keys(ys).sort().map(function(y){return '<option'+(+y===year?' selected':'')+'>'+y+'</option>'}).join('')+'</select>';
 $('h-mon').textContent='RINGKASAN BULANAN '+year;$('h-ch').textContent='Kas Masuk vs Kas Keluar per Bulan - '+year;
