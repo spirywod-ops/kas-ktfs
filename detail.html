@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Detail Kas KTFS</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--navy:#14213d;--ink:#1f2937;--mut:#6b7280;--line:#d9dee7;--bg:#eef1f6;--ok:#548235;--bad:#c00000;--adv:#2f5597}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:#fff;padding:12px 14px;font-weight:700;font-size:14px}
+main{max-width:640px;margin:0 auto;padding:12px}
+.card{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:12px;overflow:hidden}
+.card h2{margin:0;padding:10px 14px;font-size:13px;letter-spacing:.4px;background:#e8eef9;color:#1f3864}
+.pad{padding:12px 14px}
+h1{margin:4px 2px 10px;font-size:20px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.kpi{background:#fff;border-radius:10px;padding:10px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.kpi b{display:block;font-size:17px}
+.kpi span{font-size:11px;color:var(--mut)}
+.ok b{color:var(--ok)}.bad b{color:var(--bad)}.adv b{color:var(--adv)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.chip{border-radius:8px;padding:8px 6px;text-align:center;font-size:12px;border:1px solid var(--line)}
+.chip b{display:block;font-size:13px}
+.chip.ok{background:#e9f3df;border-color:#b9d79b;color:#3d6122}
+.chip.bad{background:#fde8e8;border-color:#f1aaaa;color:#9b0000}
+.chip.adv{background:#e6eefb;border-color:#a9c0ea;color:#244a8f}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#f5f7fb;font-size:12px}
+.n{text-align:right;white-space:nowrap}
+.sm{font-size:11px;color:var(--mut);display:block;margin-top:2px}
+.tot td{font-weight:700;background:#f5f7fb}
+.msg{padding:24px 14px;text-align:center;color:var(--mut)}
+a{color:#2f5597}
+.foot{text-align:center;font-size:12px;color:var(--mut);margin:14px 0 24px}
+</style>
+</head>
+<body>
+<header>Karang Taruna Financial System</header>
+<main id="app"><div class="msg">Memuat data...</div></main>
+<script>
+var API='https://script.google.com/macros/s/AKfycbxfAMgPhgpKPB0pmVH9t4rZGzELPekFuE7FfeMVRdNosY5iRbBgODNtLHmtrr5EWABjug/exec';
+var KAS=15000,MULAI='2026-10';
+var BS=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+function $(i){return document.getElementById(i)}
+function rp(n){return 'Rp'+Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function now(){return new Date(Date.now()+7*36e5).toISOString().slice(0,7)}
+function lbl(k){return BS[+k.slice(5,7)-1]+' '+k.slice(0,4)}
+function span(a,b){var o=[],y=+a.slice(0,4),m=+a.slice(5,7);while(o.length<120){var k=y+'-'+(m<10?'0':'')+m;if(k>b)break;o.push(k);m++;if(m>12){m=1;y++}}return o}
+function per(d){var p=String(d.periode||'');if(/^\d{4}-\d{2}/.test(p))return p.slice(0,7);return String(d.waktu||'').slice(0,7)}
+function tgl(w){var s=String(w||'').slice(0,10).split('-');return s.length==3?s[2]+'/'+s[1]+'/'+s[0]:esc(w)}
+function qs(n){var m=location.search.match(new RegExp('[?&]'+n+'=([^&]*)'));return m?decodeURIComponent(m[1].replace(/\+/g,' ')):null}
+function arr(x){return Array.isArray(x)?x:(x&&x.rows)||[]}
+var tg=window.Telegram&&Telegram.WebApp;if(tg){try{tg.ready();tg.expand()}catch(e){}}
+var cur=now(),pay={},rows=[],mem=[];
+function status(n){var py=pay[n]||{},paid=[],unpaid=[],adv=[];span(MULAI,cur).forEach(function(k){(py[k]>=KAS?paid:unpaid).push(k)});Object.keys(py).sort().forEach(function(k){if(k>cur&&py[k]>=KAS)adv.push(k)});return {py:py,paid:paid,unpaid:unpaid,adv:adv}}
+function viewCek(q){
+  var name=null;mem.concat(Object.keys(pay)).forEach(function(m){if(!name&&m.toLowerCase()===q.toLowerCase())name=m});
+  if(!name){$('app').innerHTML='<div class="card"><div class="msg">Anggota "'+esc(q)+'" tidak ditemukan.</div></div>';return}
+  var s=status(name),last=s.adv.length?s.adv[s.adv.length-1]:cur,months=span(MULAI,last);
+  var h='<h1>'+esc(name)+'</h1><div class="kpis"><div class="kpi ok"><b>'+s.paid.length+' bln</b><span>Lunas</span></div><div class="kpi bad"><b>'+rp(s.unpaid.length*KAS)+'</b><span>'+s.unpaid.length+' bln belum bayar</span></div><div class="kpi adv"><b>'+s.adv.length+' bln</b><span>Dibayar di muka</span></div></div>';
+  h+='<div class="card"><h2>STATUS PER BULAN</h2><div class="pad"><div class="grid">';
+  months.forEach(function(k){var c=k>cur?'adv':(s.py[k]>=KAS?'ok':'bad'),t=k>cur?'Di muka':(s.py[k]>=KAS?'Lunas':'Belum');h+='<div class="chip '+c+'"><b>'+lbl(k)+'</b>'+t+'</div>'});
+  h+='</div></div></div>';
+  var hist=rows.filter(function(d){return d.nama===name});
+  h+='<div class="card"><h2>RIWAYAT PEMBAYARAN</h2>';
+  if(hist.length){h+='<table><thead><tr><th>Tanggal</th><th>Periode</th><th class="n">Nominal</th></tr></thead><tbody>';var tot=0;hist.forEach(function(d){tot+=+d.nominal||0;h+='<tr><td>'+tgl(d.waktu)+'</td><td>'+lbl(per(d))+'</td><td class="n">'+rp(d.nominal)+'</td></tr>'});h+='<tr class="tot"><td colspan="2">Total dibayar</td><td class="n">'+rp(tot)+'</td></tr></tbody></table>'}else h+='<div class="msg">Belum ada pembayaran</div>';
+  h+='</div>';$('app').innerHTML=h;
+}
+function viewTung(){
+  var list=[],tot=0;mem.forEach(function(n){var s=status(n);if(s.unpaid.length){list.push({n:n,u:s.unpaid});tot+=s.unpaid.length*KAS}});
+  list.sort(function(a,b){return b.u.length-a.u.length||a.n.localeCompare(b.n)});
+  var h='<h1>Tunggakan Kas</h1><div class="kpis"><div class="kpi bad"><b>'+rp(tot)+'</b><span>Total tunggakan</span></div><div class="kpi"><b>'+list.length+'</b><span>Anggota menunggak</span></div><div class="kpi ok"><b>'+(mem.length-list.length)+'</b><span>Anggota lunas</span></div></div>';
+  h+='<div class="card"><h2>PER ANGGOTA (s/d '+lbl(cur)+')</h2>';
+  if(list.length){h+='<table><thead><tr><th>Nama</th><th class="n">Tunggakan</th></tr></thead><tbody>';list.forEach(function(x){h+='<tr><td><a href="?cek='+encodeURIComponent(x.n)+'">'+esc(x.n)+'</a><span class="sm">'+x.u.map(lbl).join(', ')+'</span></td><td class="n">'+rp(x.u.length*KAS)+'<span class="sm">'+x.u.length+' bulan</span></td></tr>'});h+='<tr class="tot"><td>Total</td><td class="n">'+rp(tot)+'</td></tr></tbody></table>'}else h+='<div class="msg">Semua anggota sudah lunas.</div>';
+  h+='</div>';$('app').innerHTML=h;
+}
+Promise.all([fetch(API).then(function(r){return r.json()}),fetch(API+'?anggota=1').then(function(r){return r.json()})]).then(function(r){
+  rows=arr(r[0]).filter(function(d){return d.jenis!=='Keluar'});
+  mem=arr(r[1]).map(function(x){return typeof x==='string'?x:(x.nama||x.Nama||'')}).filter(Boolean);
+  rows.forEach(function(d){var o=pay[d.nama]=pay[d.nama]||{},p=per(d);o[p]=(o[p]||0)+(+d.nominal||0)});
+  var q=qs('cek');
+  if(q)viewCek(q);else if(location.search.indexOf('tunggakan')>=0)viewTung();
+  else $('app').innerHTML='<div class="card"><div class="msg">Buka lewat bot Telegram atau <a href="./">dashboard</a>.</div></div>';
+  $('app').innerHTML+='<div class="foot"><a href="./">Buka dashboard lengkap</a></div>';
+}).catch(function(e){$('app').innerHTML='<div class="card"><div class="msg">Gagal memuat data. Coba lagi nanti.</div></div>'});
+</script>
+</body>
+</html>
